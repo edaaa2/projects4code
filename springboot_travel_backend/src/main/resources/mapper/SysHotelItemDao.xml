@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.company.travelbackend.dao.SysHotelItemDao">
+
+    <resultMap type="com.company.travelbackend.entity.SysHotelItem" id="SysHotelItemMap">
+        <result property="id" column="id" jdbcType="VARCHAR"/>
+        <result property="hotelId" column="hotel_id" jdbcType="VARCHAR"/>
+        <result property="name" column="name" jdbcType="VARCHAR"/>
+        <result property="price" column="price" jdbcType="VARCHAR"/>
+        <result property="num" column="num" jdbcType="INTEGER"/>
+    </resultMap>
+
+    <!--查询单个-->
+    <select id="queryById" resultMap="SysHotelItemMap">
+        select
+id, hotel_id, name, price, num
+        from sys_hotel_item
+        where id = #{id}
+    </select>
+
+    <!--查询指定行数据-->
+    <select id="queryAllByLimit" resultMap="SysHotelItemMap">
+        select
+id, hotel_id, name, price, num
+        from sys_hotel_item
+        <where>
+            <if test="id != null and id != ''">
+                and id = #{id}
+            </if>
+            <if test="hotelId != null and hotelId != ''">
+                and hotel_id = #{hotelId}
+            </if>
+            <if test="name != null and name != ''">
+                and name = #{name}
+            </if>
+            <if test="price != null">
+                and price = #{price}
+            </if>
+            <if test="num != null">
+                and num = #{num}
+            </if>
+        </where>
+        limit #{pageable.offset}, #{pageable.pageSize}
+    </select>
+
+    <!--统计总行数-->
+    <select id="count" resultType="java.lang.Long">
+        select count(1)
+        from sys_hotel_item
+        <where>
+            <if test="id != null and id != ''">
+                and id = #{id}
+            </if>
+            <if test="hotelId != null and hotelId != ''">
+                and hotel_id = #{hotelId}
+            </if>
+            <if test="name != null and name != ''">
+                and name = #{name}
+            </if>
+            <if test="price != null">
+                and price = #{price}
+            </if>
+            <if test="num != null">
+                and num = #{num}
+            </if>
+        </where>
+    </select>
+
+    <!--新增所有列-->
+    <insert id="insert" keyProperty="id" useGeneratedKeys="true">
+        insert into sys_hotel_item(hotel_id, name, price, num)
+        values (#{hotelId}, #{name}, #{price}, #{num})
+    </insert>
+
+    <insert id="insertBatch" keyProperty="id" useGeneratedKeys="true">
+        insert into sys_hotel_item(hotel_id, name, price, num)
+        values
+        <foreach collection="entities" item="entity" separator=",">
+        (#{entity.hotelId}, #{entity.name}, #{entity.price}, #{entity.num})
+        </foreach>
+    </insert>
+
+    <insert id="insertOrUpdateBatch" keyProperty="id" useGeneratedKeys="true">
+        insert into sys_hotel_item(hotel_id, name, price, num)
+        values
+        <foreach collection="entities" item="entity" separator=",">
+            (#{entity.hotelId}, #{entity.name}, #{entity.price}, #{entity.num})
+        </foreach>
+        on duplicate key update
+hotel_id = values(hotel_id),
+name = values(name),
+price = values(price),
+num = values(num)
+    </insert>
+
+    <!--通过主键修改数据-->
+    <update id="update">
+        update sys_hotel_item
+        <set>
+            <if test="hotelId != null and hotelId != ''">
+                hotel_id = #{hotelId},
+            </if>
+            <if test="name != null and name != ''">
+                name = #{name},
+            </if>
+            <if test="price != null">
+                price = #{price},
+            </if>
+            <if test="num != null">
+                num = #{num},
+            </if>
+        </set>
+        where id = #{id}
+    </update>
+
+    <!--通过主键删除-->
+    <delete id="deleteById">
+        delete from sys_hotel_item where id = #{id}
+    </delete>
+
+</mapper>
+
