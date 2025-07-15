@@ -1,37 +1,58 @@
 package com.company.travelbackend.entity;
 
-
-import java.io.Serializable;
+import com.baomidou.mybatisplus.annotation.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
+
+import java.util.Date;
+import java.io.Serializable;
+
+import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
-import com.baomidou.mybatisplus.annotation.TableId;
-import com.baomidou.mybatisplus.annotation.TableName;
+import lombok.experimental.Accessors;
+
+
 /**
- * 房型(SysHotelItem)表实体类
- *
- * @author makejava
- * @since 2025-07-15 10:30:59
+ * 房型
+ * @author William
+ * @date 2025/6/23 22:44
+ * @Description:
  */
-@SuppressWarnings("serial")
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
+@Accessors(chain = true)
 @TableName("sys_hotel_item")
-public class SysHotelItem  {
-//
-@TableId
+public class SysHotelItem implements Serializable {
+
+    private static final long serialVersionUID = 1L;
+
+    @TableId(value = "id", type = IdType.ASSIGN_ID)
     private String id;
 
-//酒店id
+    /**
+     * 酒店id
+     */
     private String hotelId;
-//名称
+
+    /**
+     * 名称
+     */
     private String name;
-//价格
-    private Object price;
-//数量
+
+    /**
+     * 价格
+     */
+    private Float price;
+
+    /**
+     * 数量
+     */
     private Integer num;
 
+    @TableField(exist = false)
+    private Integer pageNumber;
 
-
+    @TableField(exist = false)
+    private Integer pageSize;
 }

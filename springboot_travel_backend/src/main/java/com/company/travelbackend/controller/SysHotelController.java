@@ -1,87 +1,95 @@
 package com.company.travelbackend.controller;
 
 
-
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.baomidou.mybatisplus.extension.api.ApiController;
-import com.baomidou.mybatisplus.extension.api.R;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.company.travelbackend.entity.Result;
 import com.company.travelbackend.entity.SysHotel;
+import com.company.travelbackend.entity.SysHotelItem;
+import com.company.travelbackend.entity.SysHotelOrder;
+import com.company.travelbackend.service.SysAttractionsService;
+import com.company.travelbackend.service.SysHotelItemService;
+import com.company.travelbackend.service.SysHotelOrderService;
 import com.company.travelbackend.service.SysHotelService;
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.stereotype.Controller;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
-import java.io.Serializable;
-import java.util.List;
 
 /**
- * 酒店(SysHotel)表控制层
- *
- * @author makejava
- * @since 2025-07-15 10:30:59
+ * 酒店Controller
+ * @author William
+ * @date 2025/6/23 22:44
+ * @Description:
  */
-@RestController
-@RequestMapping("sysHotel")
-public class SysHotelController extends ApiController {
-    /**
-     * 服务对象
-     */
+@Controller
+@ResponseBody
+@RequestMapping("hotel")
+public class SysHotelController {
+
     @Resource
     private SysHotelService sysHotelService;
+    @Resource
+    private SysAttractionsService sysAttractionsService;
+    @Resource
+    private SysHotelItemService sysHotelItemService;
+    @Resource
+    private SysHotelOrderService sysHotelOrderService;
 
     /**
-     * 分页查询所有数据
-     *
-     * @param page 分页对象
-     * @param sysHotel 查询实体
-     * @return 所有数据
+     * 分页获取酒店
      */
-    @GetMapping
-    public R selectAll(Page<SysHotel> page, SysHotel sysHotel) {
-        return success(this.sysHotelService.page(page, new QueryWrapper<>(sysHotel)));
+    @PostMapping("getSysHotelPage")
+    public Result getSysHotelPage(@RequestBody SysHotel sysHotel) {
+        Page<SysHotel> page = new Page<>(sysHotel.getPageNumber(), sysHotel.getPageSize());
+        QueryWrapper<SysHotel> queryWrapper = new QueryWrapper<>();
+        queryWrapper.lambda()
+                .like(StringUtils.isNotBlank(sysHotel.getAttractions()), SysHotel::getAttractions, sysHotel.getAttractions())
+                .eq(sysHotel.getState() != null, SysHotel::getState, sysHotel.getState())
+                .like(StringUtils.isNotBlank(sysHotel.getName()), SysHotel::getName, sysHotel.getName())
+                .orderByDesc(SysHotel::getCreateTime);
+        Page<SysHotel> sysHotelPage = sysHotelService.page(page, queryWrapper);
+        return Result.success(sysHotelPage);
     }
 
     /**
-     * 通过主键查询单条数据
-     *
-     * @param id 主键
-     * @return 单条数据
+     * 根据id获取酒店
      */
-    @GetMapping("{id}")
-    public R selectOne(@PathVariable Serializable id) {
-        return success(this.sysHotelService.getById(id));
-    }
+
 
     /**
-     * 新增数据
-     *
-     * @param sysHotel 实体对象
-     * @return 新增结果
+     * 保存酒店
      */
-    @PostMapping
-    public R insert(@RequestBody SysHotel sysHotel) {
-        return success(this.sysHotelService.save(sysHotel));
-    }
+
 
     /**
-     * 修改数据
-     *
-     * @param sysHotel 实体对象
-     * @return 修改结果
+     * 编辑酒店
      */
-    @PutMapping
-    public R update(@RequestBody SysHotel sysHotel) {
-        return success(this.sysHotelService.updateById(sysHotel));
-    }
+
 
     /**
-     * 删除数据
-     *
-     * @param idList 主键结合
-     * @return 删除结果
+     * 删除酒店
      */
-    @DeleteMapping
-    public R delete(@RequestParam("idList") List<Long> idList) {
-        return success(this.sysHotelService.removeByIds(idList));
+    @GetMapping("removeSysHotel")
+    @Transactional(rollbackFor = Exception.class)
+    public Result removeSysHotel(@RequestParam("ids") String ids) {
+        if (StringUtils.isNotBlank(ids)) {
+            String[] asList = ids.split(",");
+            for (String id : asList) {
+                sysHotelService.removeById(id);
+                QueryWrapper<SysHotelItem> queryWrapper = new QueryWrapper<>();
+                queryWrapper.lambda().eq(SysHotelItem::getHotelId, id);
+                sysHotelItemService.remove(queryWrapper);
+                QueryWrapper<SysHotelOrder> wrapper = new QueryWrapper<>();
+                wrapper.lambda().eq(SysHotelOrder::getHotelId, id);
+                sysHotelOrderService.remove(wrapper);
+            }
+            return Result.success();
+        } else {
+            return Result.fail("酒店id不能为空！");
+        }
     }
+
 }

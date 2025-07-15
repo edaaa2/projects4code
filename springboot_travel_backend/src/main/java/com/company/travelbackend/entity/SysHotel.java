@@ -1,52 +1,91 @@
 package com.company.travelbackend.entity;
 
-import java.util.Date;
-
-import java.io.Serializable;
+import com.baomidou.mybatisplus.annotation.*;
+import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.AllArgsConstructor;
 import lombok.Data;
+
+import java.util.Date;
+import java.io.Serializable;
+
+import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
-import com.baomidou.mybatisplus.annotation.TableId;
-import com.baomidou.mybatisplus.annotation.TableName;
+import lombok.experimental.Accessors;
+import org.springframework.format.annotation.DateTimeFormat;
+
+
 /**
- * 酒店(SysHotel)表实体类
- *
- * @author makejava
- * @since 2025-07-15 10:30:59
+ * 酒店
+ * @author William
+ * @date 2025/6/23 22:44
+ * @Description:
  */
-@SuppressWarnings("serial")
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
+@Accessors(chain = true)
 @TableName("sys_hotel")
-public class SysHotel  {
-//
-@TableId
+public class SysHotel implements Serializable {
+
+    private static final long serialVersionUID = 1L;
+
+    @TableId(value = "id", type = IdType.ASSIGN_ID)
     private String id;
 
-//景区id
     private String attractionsId;
-//景区
+
     private String attractions;
-//名称
+
+    /**
+     * 名称
+     */
     private String name;
-//地址
-    private String address;
-//介绍
+
+    /**
+     * 介绍
+     */
     private String introduce;
-//图片
+
+    /**
+     * 图片
+     */
     private String images;
-//状态
+
+    private String address;
+
     private Integer state;
-//创建者
+
+    /**
+     * 创建者
+     */
+    @TableField(value = "create_by", fill = FieldFill.INSERT)
     private String createBy;
-//创建时间
+
+    /**
+     * 创建时间
+     */
+    @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    @TableField(value = "create_time", fill = FieldFill.INSERT)
     private Date createTime;
-//更新者
+
+    /**
+     * 更新者
+     */
+    @TableField(value = "update_by", fill = FieldFill.INSERT_UPDATE)
     private String updateBy;
-//更新时间
+
+    /**
+     * 更新时间
+     */
+    @DateTimeFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    @TableField(value = "update_time", fill = FieldFill.INSERT_UPDATE)
     private Date updateTime;
 
+    @TableField(exist = false)
+    private Integer pageNumber;
 
-
+    @TableField(exist = false)
+    private Integer pageSize;
 }

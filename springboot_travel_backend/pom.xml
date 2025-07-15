@@ -22,6 +22,7 @@
         <guava.version>30.0-jre</guava.version>
     </properties>
     <dependencies>
+
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-web</artifactId>

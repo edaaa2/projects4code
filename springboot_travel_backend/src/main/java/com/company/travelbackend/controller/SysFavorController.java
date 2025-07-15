@@ -1,87 +1,110 @@
 package com.company.travelbackend.controller;
 
 
-
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.baomidou.mybatisplus.extension.api.ApiController;
-import com.baomidou.mybatisplus.extension.api.R;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.company.travelbackend.entity.Result;
 import com.company.travelbackend.entity.SysFavor;
+import com.company.travelbackend.entity.SysLine;
+import com.company.travelbackend.enums.ResultCode;
 import com.company.travelbackend.service.SysFavorService;
+import com.company.travelbackend.service.SysLineService;
+import com.company.travelbackend.utils.TokenUtils;
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
-import java.io.Serializable;
-import java.util.List;
 
 /**
- * 收藏(SysFavor)表控制层
- *
- * @author makejava
- * @since 2025-07-15 10:30:59
+ * 收藏Controller
+ * @author William
+ * @date 2025/6/23 22:44
+ * @Description:
  */
-@RestController
-@RequestMapping("sysFavor")
-public class SysFavorController extends ApiController {
-    /**
-     * 服务对象
-     */
+@Controller
+@ResponseBody
+@RequestMapping("favor")
+public class SysFavorController {
+
     @Resource
     private SysFavorService sysFavorService;
+    @Resource
+    private SysLineService sysLineService;
 
     /**
-     * 分页查询所有数据
-     *
-     * @param page 分页对象
-     * @param sysFavor 查询实体
-     * @return 所有数据
+     * 分页获取收藏
      */
-    @GetMapping
-    public R selectAll(Page<SysFavor> page, SysFavor sysFavor) {
-        return success(this.sysFavorService.page(page, new QueryWrapper<>(sysFavor)));
+    @PostMapping("getSysFavorPage")
+    public Result getSysFavorPage(@RequestBody SysFavor sysFavor) {
+        Page<SysFavor> page = new Page<>(sysFavor.getPageNumber(), sysFavor.getPageSize());
+        QueryWrapper<SysFavor> queryWrapper = new QueryWrapper<>();
+        queryWrapper.lambda()
+                .eq(StringUtils.isNotBlank(sysFavor.getLineId()), SysFavor::getLineId, sysFavor.getLineId())
+                .eq(StringUtils.isNotBlank(sysFavor.getName()), SysFavor::getName, sysFavor.getName())
+                .eq(StringUtils.isNotBlank(sysFavor.getIntroduce()), SysFavor::getIntroduce, sysFavor.getIntroduce())
+                .eq(StringUtils.isNotBlank(sysFavor.getImages()), SysFavor::getImages, sysFavor.getImages())
+                .eq(StringUtils.isNotBlank(sysFavor.getUserId()), SysFavor::getUserId, sysFavor.getUserId());
+        Page<SysFavor> sysFavorPage = sysFavorService.page(page, queryWrapper);
+        return Result.success(sysFavorPage);
+    }
+
+    @GetMapping("getSysFavor")
+    public Result getSysFavor(@RequestParam("id") String id) {
+        String userIdByToken = TokenUtils.getUserIdByToken();
+        QueryWrapper<SysFavor> queryWrapper = new QueryWrapper<>();
+        queryWrapper.lambda().eq(SysFavor::getUserId, userIdByToken)
+                .eq(SysFavor::getLineId, id).last("limit 1");
+        SysFavor favor = sysFavorService.getOne(queryWrapper);
+        if (favor != null) {
+            return Result.success(favor);
+        } else {
+            return Result.fail();
+        }
     }
 
     /**
-     * 通过主键查询单条数据
-     *
-     * @param id 主键
-     * @return 单条数据
+     * 根据id获取收藏
      */
-    @GetMapping("{id}")
-    public R selectOne(@PathVariable Serializable id) {
-        return success(this.sysFavorService.getById(id));
+
+
+    /**
+     * 保存收藏
+     */
+    @PostMapping("saveSysFavor")
+    public Result saveSysFavor(@RequestBody SysFavor sysFavor) {
+        sysFavor.setUserId(TokenUtils.getUserIdByToken());
+        SysLine line = sysLineService.getById(sysFavor.getLineId());
+        sysFavor.setName(line.getName());
+        sysFavor.setIntroduce(line.getIntroduce());
+        sysFavor.setImages(line.getImages());
+        boolean save = sysFavorService.save(sysFavor);
+        if (save) {
+            return Result.success();
+        } else {
+            return Result.fail(ResultCode.COMMON_DATA_OPTION_ERROR.getMessage());
+        }
     }
 
     /**
-     * 新增数据
-     *
-     * @param sysFavor 实体对象
-     * @return 新增结果
+     * 编辑收藏
      */
-    @PostMapping
-    public R insert(@RequestBody SysFavor sysFavor) {
-        return success(this.sysFavorService.save(sysFavor));
-    }
+
 
     /**
-     * 修改数据
-     *
-     * @param sysFavor 实体对象
-     * @return 修改结果
+     * 删除收藏
      */
-    @PutMapping
-    public R update(@RequestBody SysFavor sysFavor) {
-        return success(this.sysFavorService.updateById(sysFavor));
+    @GetMapping("removeSysFavor")
+    public Result removeSysFavor(@RequestParam("ids") String ids) {
+        if (StringUtils.isNotBlank(ids)) {
+            String[] asList = ids.split(",");
+            for (String id : asList) {
+                sysFavorService.removeById(id);
+            }
+            return Result.success();
+        } else {
+            return Result.fail("收藏id不能为空！");
+        }
     }
 
-    /**
-     * 删除数据
-     *
-     * @param idList 主键结合
-     * @return 删除结果
-     */
-    @DeleteMapping
-    public R delete(@RequestParam("idList") List<Long> idList) {
-        return success(this.sysFavorService.removeByIds(idList));
-    }
 }

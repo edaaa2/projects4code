@@ -1,87 +1,112 @@
 package com.company.travelbackend.controller;
 
 
-
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.baomidou.mybatisplus.extension.api.ApiController;
-import com.baomidou.mybatisplus.extension.api.R;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.company.travelbackend.entity.Result;
+import com.company.travelbackend.entity.SysHotel;
+import com.company.travelbackend.entity.SysHotelItem;
 import com.company.travelbackend.entity.SysHotelOrder;
+import com.company.travelbackend.enums.ResultCode;
+import com.company.travelbackend.service.SysHotelItemService;
 import com.company.travelbackend.service.SysHotelOrderService;
+import com.company.travelbackend.service.SysHotelService;
+import com.company.travelbackend.utils.TokenUtils;
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.stereotype.Controller;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
-import java.io.Serializable;
-import java.util.List;
 
 /**
- * 酒店预约(SysHotelOrder)表控制层
- *
- * @author makejava
- * @since 2025-07-15 10:30:59
+ * 酒店预约 Controller
+ * @author William
+ * @date 2025/6/23 22:44
+ * @Description:
  */
-@RestController
-@RequestMapping("sysHotelOrder")
-public class SysHotelOrderController extends ApiController {
-    /**
-     * 服务对象
-     */
+@Controller
+@ResponseBody
+@RequestMapping("order")
+public class SysHotelOrderController {
+
     @Resource
     private SysHotelOrderService sysHotelOrderService;
+    @Resource
+    private SysHotelService sysHotelService;
+    @Resource
+    private SysHotelItemService sysHotelItemService;
 
     /**
-     * 分页查询所有数据
-     *
-     * @param page 分页对象
-     * @param sysHotelOrder 查询实体
-     * @return 所有数据
+     * 分页获取酒店预约
      */
-    @GetMapping
-    public R selectAll(Page<SysHotelOrder> page, SysHotelOrder sysHotelOrder) {
-        return success(this.sysHotelOrderService.page(page, new QueryWrapper<>(sysHotelOrder)));
+    @PostMapping("getSysHotelOrderPage")
+    public Result getSysHotelOrderPage(@RequestBody SysHotelOrder sysHotelOrder) {
+        Page<SysHotelOrder> page = new Page<>(sysHotelOrder.getPageNumber(), sysHotelOrder.getPageSize());
+        QueryWrapper<SysHotelOrder> queryWrapper = new QueryWrapper<>();
+        queryWrapper.lambda()
+                .eq(StringUtils.isNotBlank(sysHotelOrder.getHotelId()), SysHotelOrder::getHotelId, sysHotelOrder.getHotelId())
+                .like(StringUtils.isNotBlank(sysHotelOrder.getName()), SysHotelOrder::getName, sysHotelOrder.getName())
+                .eq(sysHotelOrder.getState() != null, SysHotelOrder::getState, sysHotelOrder.getState())
+                .eq(StringUtils.isNotBlank(sysHotelOrder.getUserId()), SysHotelOrder::getUserId, sysHotelOrder.getUserId())
+                .eq(StringUtils.isNotBlank(sysHotelOrder.getItemId()), SysHotelOrder::getItemId, sysHotelOrder.getItemId())
+                .like(StringUtils.isNotBlank(sysHotelOrder.getCreateBy()), SysHotelOrder::getCreateBy, sysHotelOrder.getCreateBy())
+                .eq(sysHotelOrder.getCreateTime() != null, SysHotelOrder::getCreateTime, sysHotelOrder.getCreateTime());
+        Page<SysHotelOrder> sysHotelOrderPage = sysHotelOrderService.page(page, queryWrapper);
+        return Result.success(sysHotelOrderPage);
     }
 
     /**
-     * 通过主键查询单条数据
-     *
-     * @param id 主键
-     * @return 单条数据
+     * 根据id获取酒店预约
      */
-    @GetMapping("{id}")
-    public R selectOne(@PathVariable Serializable id) {
-        return success(this.sysHotelOrderService.getById(id));
+
+
+    /**
+     * 保存酒店预约
+     */
+    @PostMapping("saveSysHotelOrder")
+    @Transactional(rollbackFor = Exception.class)
+    public Result saveSysHotelOrder(@RequestBody SysHotelOrder sysHotelOrder) {
+        SysHotel hotel = sysHotelService.getById(sysHotelOrder.getHotelId());
+        sysHotelOrder.setName(hotel.getName());
+        sysHotelOrder.setIntroduce(hotel.getIntroduce());
+        sysHotelOrder.setImages(hotel.getImages());
+        SysHotelItem item = sysHotelItemService.getById(sysHotelOrder.getItemId());
+        if (item.getNum() - 1 < 0) {
+            return Result.fail("库存不足");
+        }
+        item.setNum(item.getNum() - 1);
+        sysHotelItemService.updateById(item);
+        sysHotelOrder.setItemName(item.getName());
+        sysHotelOrder.setPrice(item.getPrice());
+        sysHotelOrder.setUserId(TokenUtils.getUserIdByToken());
+        boolean save = sysHotelOrderService.save(sysHotelOrder);
+        if (save) {
+            return Result.success();
+        } else {
+            return Result.fail(ResultCode.COMMON_DATA_OPTION_ERROR.getMessage());
+        }
     }
 
     /**
-     * 新增数据
-     *
-     * @param sysHotelOrder 实体对象
-     * @return 新增结果
+     * 编辑酒店预约
      */
-    @PostMapping
-    public R insert(@RequestBody SysHotelOrder sysHotelOrder) {
-        return success(this.sysHotelOrderService.save(sysHotelOrder));
-    }
+
 
     /**
-     * 修改数据
-     *
-     * @param sysHotelOrder 实体对象
-     * @return 修改结果
+     * 删除酒店预约
      */
-    @PutMapping
-    public R update(@RequestBody SysHotelOrder sysHotelOrder) {
-        return success(this.sysHotelOrderService.updateById(sysHotelOrder));
+    @GetMapping("removeSysHotelOrder")
+    public Result removeSysHotelOrder(@RequestParam("ids") String ids) {
+        if (StringUtils.isNotBlank(ids)) {
+            String[] asList = ids.split(",");
+            for (String id : asList) {
+                sysHotelOrderService.removeById(id);
+            }
+            return Result.success();
+        } else {
+            return Result.fail("酒店预约id不能为空！");
+        }
     }
 
-    /**
-     * 删除数据
-     *
-     * @param idList 主键结合
-     * @return 删除结果
-     */
-    @DeleteMapping
-    public R delete(@RequestParam("idList") List<Long> idList) {
-        return success(this.sysHotelOrderService.removeByIds(idList));
-    }
 }

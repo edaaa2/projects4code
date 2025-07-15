@@ -1,87 +1,96 @@
 package com.company.travelbackend.controller;
 
 
-
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.baomidou.mybatisplus.extension.api.ApiController;
-import com.baomidou.mybatisplus.extension.api.R;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.company.travelbackend.entity.Result;
+import com.company.travelbackend.entity.SysFavor;
 import com.company.travelbackend.entity.SysLine;
+import com.company.travelbackend.service.SysFavorService;
 import com.company.travelbackend.service.SysLineService;
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.stereotype.Controller;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
-import java.io.Serializable;
 import java.util.List;
 
 /**
- * 旅游线路(SysLine)表控制层
+ * 旅游线路Controller
  *
- * @author makejava
- * @since 2025-07-15 10:30:59
+ * @author William
+ * @date 2025/6/23 22:44
+ * @Description:
  */
-@RestController
-@RequestMapping("sysLine")
-public class SysLineController extends ApiController {
-    /**
-     * 服务对象
-     */
+@Controller
+@ResponseBody
+@RequestMapping("line")
+public class SysLineController {
+
     @Resource
     private SysLineService sysLineService;
+    @Resource
+    private SysFavorService sysFavorService;
 
     /**
-     * 分页查询所有数据
-     *
-     * @param page 分页对象
-     * @param sysLine 查询实体
-     * @return 所有数据
+     * 分页获取旅游线路
      */
-    @GetMapping
-    public R selectAll(Page<SysLine> page, SysLine sysLine) {
-        return success(this.sysLineService.page(page, new QueryWrapper<>(sysLine)));
+    @PostMapping("getSysLinePage")
+    public Result getSysLinePage(@RequestBody SysLine sysLine) {
+        Page<SysLine> page = new Page<>(sysLine.getPageNumber(), sysLine.getPageSize());
+        QueryWrapper<SysLine> queryWrapper = new QueryWrapper<>();
+        queryWrapper.lambda()
+                .like(StringUtils.isNotBlank(sysLine.getName()), SysLine::getName, sysLine.getName())
+                .like(StringUtils.isNotBlank(sysLine.getGeography()), SysLine::getGeography, sysLine.getGeography())
+                .eq(sysLine.getUpdateTime() != null, SysLine::getUpdateTime, sysLine.getUpdateTime())
+                .eq(sysLine.getTemperature() != null, SysLine::getTemperature, sysLine.getTemperature())
+                .orderByDesc(SysLine::getCreateTime);
+        Page<SysLine> sysLinePage = sysLineService.page(page, queryWrapper);
+        return Result.success(sysLinePage);
+    }
+
+    @GetMapping("/getSysLineIndex")
+    public Result getSysLineIndex() {
+        QueryWrapper<SysLine> queryWrapper = new QueryWrapper<>();
+        queryWrapper.lambda().orderByDesc(SysLine::getCreateTime).last("limit 3");
+        List<SysLine> lineList = sysLineService.list(queryWrapper);
+        return Result.success(lineList);
     }
 
     /**
-     * 通过主键查询单条数据
-     *
-     * @param id 主键
-     * @return 单条数据
+     * 根据id获取旅游线路
      */
-    @GetMapping("{id}")
-    public R selectOne(@PathVariable Serializable id) {
-        return success(this.sysLineService.getById(id));
-    }
+
 
     /**
-     * 新增数据
-     *
-     * @param sysLine 实体对象
-     * @return 新增结果
+     * 保存旅游线路
      */
-    @PostMapping
-    public R insert(@RequestBody SysLine sysLine) {
-        return success(this.sysLineService.save(sysLine));
-    }
+
 
     /**
-     * 修改数据
-     *
-     * @param sysLine 实体对象
-     * @return 修改结果
+     * 编辑旅游线路
      */
-    @PutMapping
-    public R update(@RequestBody SysLine sysLine) {
-        return success(this.sysLineService.updateById(sysLine));
-    }
+
 
     /**
-     * 删除数据
-     *
-     * @param idList 主键结合
-     * @return 删除结果
+     * 删除旅游线路
      */
-    @DeleteMapping
-    public R delete(@RequestParam("idList") List<Long> idList) {
-        return success(this.sysLineService.removeByIds(idList));
+    @GetMapping("removeSysLine")
+    @Transactional(rollbackFor = Exception.class)
+    public Result removeSysLine(@RequestParam("ids") String ids) {
+        if (StringUtils.isNotBlank(ids)) {
+            String[] asList = ids.split(",");
+            for (String id : asList) {
+                sysLineService.removeById(id);
+                QueryWrapper<SysFavor> queryWrapper = new QueryWrapper<>();
+                queryWrapper.lambda().eq(SysFavor::getLineId, id);
+                sysFavorService.remove(queryWrapper);
+            }
+            return Result.success();
+        } else {
+            return Result.fail("旅游线路id不能为空！");
+        }
     }
+
 }

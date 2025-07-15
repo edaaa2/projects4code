@@ -1,87 +1,107 @@
 package com.company.travelbackend.controller;
 
-
-
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.baomidou.mybatisplus.extension.api.ApiController;
-import com.baomidou.mybatisplus.extension.api.R;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.company.travelbackend.entity.Result;
 import com.company.travelbackend.entity.SysComments;
+import com.company.travelbackend.entity.User;
+import com.company.travelbackend.enums.ResultCode;
 import com.company.travelbackend.service.SysCommentsService;
+import com.company.travelbackend.service.UserService;
+import com.company.travelbackend.utils.TokenUtils;
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
-import java.io.Serializable;
-import java.util.List;
 
 /**
- * 景点评论(SysComments)表控制层
- *
- * @author makejava
- * @since 2025-07-15 10:30:59
+ * 评论Controller
+ * @author William
+ * @date 2025/6/23 22:44
+ * @Description:
  */
-@RestController
-@RequestMapping("sysComments")
-public class SysCommentsController extends ApiController {
-    /**
-     * 服务对象
-     */
+@Controller
+@ResponseBody
+@RequestMapping("comments")
+public class SysCommentsController {
+
     @Resource
     private SysCommentsService sysCommentsService;
+    @Resource
+    private UserService userService;
 
     /**
-     * 分页查询所有数据
-     *
-     * @param page 分页对象
-     * @param sysComments 查询实体
-     * @return 所有数据
+     * 分页获取评论
      */
-    @GetMapping
-    public R selectAll(Page<SysComments> page, SysComments sysComments) {
-        return success(this.sysCommentsService.page(page, new QueryWrapper<>(sysComments)));
+    @PostMapping("getSysCommentsPage")
+    public Result getSysCommentsPage(@RequestBody SysComments sysComments) {
+        Page<SysComments> page = new Page<>(sysComments.getPageNumber(), sysComments.getPageSize());
+        QueryWrapper<SysComments> queryWrapper = new QueryWrapper<>();
+        queryWrapper.lambda()
+                .eq(StringUtils.isNotBlank(sysComments.getContent()), SysComments::getContent, sysComments.getContent())
+                .eq(StringUtils.isNotBlank(sysComments.getAttractionsId()), SysComments::getAttractionsId, sysComments.getAttractionsId())
+                .eq(StringUtils.isNotBlank(sysComments.getUserId()), SysComments::getUserId, sysComments.getUserId())
+                .eq(StringUtils.isNotBlank(sysComments.getAvatar()), SysComments::getAvatar, sysComments.getAvatar())
+                .eq(StringUtils.isNotBlank(sysComments.getCreateBy()), SysComments::getCreateBy, sysComments.getCreateBy())
+                .eq(sysComments.getCreateTime() != null, SysComments::getCreateTime, sysComments.getCreateTime())
+                .eq(StringUtils.isNotBlank(sysComments.getUpdateBy()), SysComments::getUpdateBy, sysComments.getUpdateBy())
+                .eq(sysComments.getUpdateTime() != null, SysComments::getUpdateTime, sysComments.getUpdateTime());
+        Page<SysComments> sysCommentsPage = sysCommentsService.page(page, queryWrapper);
+        return Result.success(sysCommentsPage);
     }
 
     /**
-     * 通过主键查询单条数据
-     *
-     * @param id 主键
-     * @return 单条数据
+     * 根据id获取评论
      */
-    @GetMapping("{id}")
-    public R selectOne(@PathVariable Serializable id) {
-        return success(this.sysCommentsService.getById(id));
+    @GetMapping("getSysCommentsById")
+    public Result getSysCommentsById(@RequestParam("id") String id) {
+        SysComments sysComments = sysCommentsService.getById(id);
+        return Result.success(sysComments);
     }
 
     /**
-     * 新增数据
-     *
-     * @param sysComments 实体对象
-     * @return 新增结果
+     * 保存评论
      */
-    @PostMapping
-    public R insert(@RequestBody SysComments sysComments) {
-        return success(this.sysCommentsService.save(sysComments));
+    @PostMapping("saveSysComments")
+    public Result saveSysComments(@RequestBody SysComments sysComments) {
+        User user = userService.getById(TokenUtils.getUserIdByToken());
+        sysComments.setAvatar(user.getAvatar());
+        boolean save = sysCommentsService.save(sysComments);
+        if (save) {
+            return Result.success();
+        } else {
+            return Result.fail(ResultCode.COMMON_DATA_OPTION_ERROR.getMessage());
+        }
     }
 
     /**
-     * 修改数据
-     *
-     * @param sysComments 实体对象
-     * @return 修改结果
+     * 编辑评论
      */
-    @PutMapping
-    public R update(@RequestBody SysComments sysComments) {
-        return success(this.sysCommentsService.updateById(sysComments));
+    @PostMapping("editSysComments")
+    public Result editSysComments(@RequestBody SysComments sysComments) {
+        boolean save = sysCommentsService.updateById(sysComments);
+        if (save) {
+            return Result.success();
+        } else {
+            return Result.fail(ResultCode.COMMON_DATA_OPTION_ERROR.getMessage());
+        }
     }
 
     /**
-     * 删除数据
-     *
-     * @param idList 主键结合
-     * @return 删除结果
+     * 删除评论
      */
-    @DeleteMapping
-    public R delete(@RequestParam("idList") List<Long> idList) {
-        return success(this.sysCommentsService.removeByIds(idList));
+    @GetMapping("removeSysComments")
+    public Result removeSysComments(@RequestParam("ids") String ids) {
+        if (StringUtils.isNotBlank(ids)) {
+            String[] asList = ids.split(",");
+            for (String id : asList) {
+                sysCommentsService.removeById(id);
+            }
+            return Result.success();
+        } else {
+            return Result.fail("评论id不能为空！");
+        }
     }
+
 }

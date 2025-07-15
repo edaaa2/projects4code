@@ -1,87 +1,73 @@
 package com.company.travelbackend.controller;
 
 
-
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import com.baomidou.mybatisplus.extension.api.ApiController;
-import com.baomidou.mybatisplus.extension.api.R;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.company.travelbackend.entity.Result;
 import com.company.travelbackend.entity.SysForum;
 import com.company.travelbackend.service.SysForumService;
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
-import java.io.Serializable;
-import java.util.List;
 
 /**
- * 资讯(SysForum)表控制层
- *
- * @author makejava
- * @since 2025-07-15 10:30:59
+ * 资讯Controller
+ * @author William
+ * @date 2025/6/23 22:44
+ * @Description:
  */
-@RestController
-@RequestMapping("sysForum")
-public class SysForumController extends ApiController {
-    /**
-     * 服务对象
-     */
+@Controller
+@ResponseBody
+@RequestMapping("forum")
+public class SysForumController {
+
     @Resource
     private SysForumService sysForumService;
 
     /**
-     * 分页查询所有数据
-     *
-     * @param page 分页对象
-     * @param sysForum 查询实体
-     * @return 所有数据
+     * 分页获取资讯
      */
-    @GetMapping
-    public R selectAll(Page<SysForum> page, SysForum sysForum) {
-        return success(this.sysForumService.page(page, new QueryWrapper<>(sysForum)));
+    @PostMapping("getSysForumPage")
+    public Result getSysForumPage(@RequestBody SysForum sysForum) {
+        Page<SysForum> page = new Page<>(sysForum.getPageNumber(), sysForum.getPageSize());
+        QueryWrapper<SysForum> queryWrapper = new QueryWrapper<>();
+        queryWrapper.lambda()
+                .like(StringUtils.isNotBlank(sysForum.getTitle()), SysForum::getTitle, sysForum.getTitle())
+                .orderByDesc(SysForum::getCreateTime);
+        Page<SysForum> sysForumPage = sysForumService.page(page, queryWrapper);
+        return Result.success(sysForumPage);
     }
 
     /**
-     * 通过主键查询单条数据
-     *
-     * @param id 主键
-     * @return 单条数据
+     * 根据id获取资讯
      */
-    @GetMapping("{id}")
-    public R selectOne(@PathVariable Serializable id) {
-        return success(this.sysForumService.getById(id));
-    }
 
     /**
-     * 新增数据
-     *
-     * @param sysForum 实体对象
-     * @return 新增结果
+     * 保存资讯
      */
-    @PostMapping
-    public R insert(@RequestBody SysForum sysForum) {
-        return success(this.sysForumService.save(sysForum));
-    }
+
 
     /**
-     * 修改数据
-     *
-     * @param sysForum 实体对象
-     * @return 修改结果
+     * 编辑资讯
      */
-    @PutMapping
-    public R update(@RequestBody SysForum sysForum) {
-        return success(this.sysForumService.updateById(sysForum));
-    }
+
 
     /**
-     * 删除数据
-     *
-     * @param idList 主键结合
-     * @return 删除结果
+     * 删除资讯
      */
-    @DeleteMapping
-    public R delete(@RequestParam("idList") List<Long> idList) {
-        return success(this.sysForumService.removeByIds(idList));
+    @GetMapping("removeSysForum")
+    public Result removeSysForum(@RequestParam("ids") String ids) {
+        if (StringUtils.isNotBlank(ids)) {
+            String[] asList = ids.split(",");
+            for (String id : asList) {
+                sysForumService.removeById(id);
+            }
+            return Result.success();
+        } else {
+            return Result.fail("资讯id不能为空！");
+        }
     }
+
 }

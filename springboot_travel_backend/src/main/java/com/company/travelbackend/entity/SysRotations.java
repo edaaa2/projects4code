@@ -1,31 +1,42 @@
 package com.company.travelbackend.entity;
 
-
-import java.io.Serializable;
+import com.baomidou.mybatisplus.annotation.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
+
+import java.util.Date;
+import java.io.Serializable;
+
+import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
-import com.baomidou.mybatisplus.annotation.TableId;
-import com.baomidou.mybatisplus.annotation.TableName;
+import lombok.experimental.Accessors;
+
 /**
- * 轮播图(SysRotations)表实体类
- *
- * @author makejava
- * @since 2025-07-15 10:31:00
+ * 轮播图
+ * @author William
+ * @date 2025/6/23 22:44
+ * @Description:
  */
-@SuppressWarnings("serial")
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
+@Accessors(chain = true)
 @TableName("sys_rotations")
-public class SysRotations  {
-//
-@TableId
+public class SysRotations implements Serializable {
+
+    private static final long serialVersionUID = 1L;
+
+    @TableId(value = "id", type = IdType.ASSIGN_ID)
     private String id;
 
-//图片
+    /**
+     * 图片
+     */
     private String image;
 
+    @TableField(exist = false)
+    private Integer pageNumber;
 
-
+    @TableField(exist = false)
+    private Integer pageSize;
 }

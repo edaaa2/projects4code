@@ -1,14 +1,19 @@
 package com.company.travelbackend.service;
-import com.company.travelbackend.entity.SysAttractions;
+
+
+
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.company.travelbackend.entity.SysAttractions;
 
+import java.util.List;
 
-/**
- * 景点(SysAttractions)表服务接口
- *
- * @author makejava
- * @since 2025-07-15 10:30:59
- */
 public interface SysAttractionsService extends IService<SysAttractions> {
+
+    /**
+     * 获取推荐景点
+     * @param userId 用户id
+     * @return 景点列表
+     */
+    List<SysAttractions> searchAttractions(String userId);
 
 }
