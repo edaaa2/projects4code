@@ -1,29 +1,36 @@
 import Vue from 'vue'
 import VueRouter from 'vue-router'
-import HomeView from '../views/HomeView.vue'
 
 Vue.use(VueRouter)
 
 const routes = [
   {
-    path: '/',
-    name: 'home',
-    component: HomeView
+    path: '/login',
+    name: '登陆',
+    component: () => import('@/views/system/login/login'),
   },
   {
-    path: '/about',
-    name: 'about',
-    // route level code-splitting
-    // this generates a separate chunk (about.[hash].js) for this route
-    // which is lazy-loaded when the route is visited.
-    component: () => import(/* webpackChunkName: "about" */ '../views/AboutView.vue')
+    path: '/404',
+    name: '404',
+    component: () => import('@/views/error/404'),
   }
 ]
 
+// 防止连续点击多次路由报错
+let routerPush = VueRouter.prototype.push;
+let routerReplace = VueRouter.prototype.replace;
+// push
+VueRouter.prototype.push = function push(location) {
+  return routerPush.call(this, location).catch(err => err)
+}
+// replace
+VueRouter.prototype.replace = function push(location) {
+  return routerReplace.call(this, location).catch(err => err)
+}
+
 const router = new VueRouter({
   mode: 'history',
-  base: process.env.BASE_URL,
-  routes
+  routes,
 })
 
 export default router
