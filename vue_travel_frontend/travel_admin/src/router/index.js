@@ -13,7 +13,13 @@ const routes = [
     path: '/404',
     name: '404',
     component: () => import('@/views/error/404'),
+  },
+  {
+    path: '/index',
+    name: '首页',
+    component: () => import('@/views/layout/index'),
   }
+
 ]
 
 // 防止连续点击多次路由报错

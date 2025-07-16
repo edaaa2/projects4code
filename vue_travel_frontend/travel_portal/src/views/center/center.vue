@@ -70,7 +70,8 @@
 </template>
 
 <script>
-import {mixin} from "../../upload";
+import {mixin} from "../../api/upload";
+
 import headerPage from "../../components/header"
 import bottomPage from "../../components/bottom"
 import {getUser, setUserInfo, setUserAvatar, changePassword} from '../../api/api'

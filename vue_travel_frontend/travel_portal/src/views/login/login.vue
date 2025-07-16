@@ -243,13 +243,18 @@ export default {
         role: 1
       };
       login(params).then(res => {
-
+        if (res.code == 1000) {
+          window.localStorage.setItem("user_token", res.data.token)
+          this.getUserInfo()
+          
+        }
       })
     },
     getUserInfo() {
       getUser().then(res => {
         if (res.code == 1000) {
-          window.localStorage.setItem("user_info", JSON.stringify(res.data))
+          window.localStorage.getItem("user_info", JSON.stringify(res.data))
+          this.$router.push("/")
         }
       })
     },

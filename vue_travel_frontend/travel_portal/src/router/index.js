@@ -14,10 +14,15 @@ const routes = [
         name: '404',
         component: () => import('@/views/error/404'),
     },
+    // {
+    //     path: '/:pathMatch(.*)',
+    //     redirect: '/404'
+    // },
     {
-        path: '/:pathMatch(.*)',
-        redirect: '/404'
-    },
+        path: '/',
+        name: '首页',
+        component: () => import('@/views/center/center'),
+    }
 ]
 
 // 防止连续点击多次路由报错
