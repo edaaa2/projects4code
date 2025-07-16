@@ -13,13 +13,13 @@
             :text-color="textColor"
             :default-active="this.$route.path + '@' + this.$route.name"
             >
-                <el-menu-item index="/index@首页">
+                <el-menu-item index="/@首页">
                     <i class="el-icon-menu"></i>
                     <span slot="title">首页</span>
                 </el-menu-item>
                 <el-menu-item index="/attractions@景点管理">
                     <i class="el-icon-s-ticket"></i>
-                    <span slot="title">景点管理</span>
+                    <span slot="title">景点管理</span>q
                 </el-menu-item>
                 <el-menu-item index="/line@线路管理">
                     <i class="el-icon-help"></i>

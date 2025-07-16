@@ -38,8 +38,8 @@
 </template>
 
 <script>
-  import { mixin } from '../../../upload/index';
-  import {editSysForum,getSysForumById} from '../../../api/api'
+  import { mixin } from '@/api/upload';
+  import {editSysForum,getSysForumById} from '@/api/api'
   export default {
     mixins: [mixin],
     data() {

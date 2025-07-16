@@ -122,7 +122,7 @@
 </template>
 
 <script>
-  import {mixin} from "@/upload";
+  import {mixin} from "@/api/upload";
   import {editSysAttractions,getSysAttractionsById} from '@/api/api'
   export default {
     mixins: [mixin],

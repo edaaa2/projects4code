@@ -18,7 +18,9 @@
             <i class="el-icon-arrow-right"></i>
           </div>
         </div>
-        <el-main></el-main>
+        <el-main>
+          <router-view />
+        </el-main>
       </el-container>
     </el-container>
   </div>

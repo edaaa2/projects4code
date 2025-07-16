@@ -68,7 +68,7 @@
 </template>
 
 <script>
-  import {mixin} from "@/upload";
+  import {mixin} from "@/api/upload";
   import {getUser,setUserInfo,setUserAvatar} from '@/api/api'
   export default {
     mixins: [mixin],

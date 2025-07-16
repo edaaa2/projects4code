@@ -38,7 +38,7 @@
 </template>
 
 <script>
-  import { mixin } from '../../../upload/index';
+  import { mixin } from '@/api/upload';
   import {saveSysForum} from '@/api/api'
   export default {
     mixins: [mixin],

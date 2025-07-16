@@ -25,8 +25,8 @@ import { login, getUser } from '@/api/api';
 export default {
     data() {
         return {
-            loginAccount: 'admin',
-            password: '123456'
+            loginAccount: '',
+            password: ''
         };
     },
     methods: {
@@ -50,36 +50,31 @@ export default {
                 password: this.password,
                 role:0
             };
+            // 登录
             login(params).then(res => {
-                if (res.code === 1000) {
-                    this.$message({
-                        message: '登录成功',
-                        type: 'success'
-                    });
-                    this.$store.commit('user/setToken', res.data.token);
-                    this.getUserInfo()
+                if(res && res.data) {
+                    this.$store.commit('user/setToken', res.data.token)
+                    getUserInfo();
                 } else {
-                    this.$message({
-                        message: res.msg,
-                        type: 'warning'
-                    });
+                    this.$message.error(res.msg)
                 }
-            }).catch(err => {
-                this.$message({
-                    message: err.msg,
-                    type: 'warning'
-                });
-            });
+            }).catch(error => {
+                console.log(error);
+            })
 
         },
         getUserInfo() {
             getUser().then(res => {
-                if (res.code === 1000) {
-                    this.$router.push({
-                        path: '/index'
-                    })
+                if(res.code===1000){
+                    this.$router.push('/').then(() => {
+                        console.log('跳转成功');
+                    }).catch(() => {
+                        console.log('跳转失败');
+                    });
                 }
-            }).catch()
+            }).catch(error => {
+                console.log(error);
+            })
         },
     },
     created() {},

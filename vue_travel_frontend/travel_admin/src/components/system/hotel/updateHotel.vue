@@ -88,8 +88,8 @@
 </template>
 
 <script>
-  import {mixin} from "../../../upload";
-  import {editSysHotel,getSysHotelById,getSysAttractionsList} from '../../../api/api'
+  import {mixin} from "@/api/upload";
+  import {editSysHotel,getSysHotelById,getSysAttractionsList} from '@/api/api'
   export default {
     mixins: [mixin],
     data() {

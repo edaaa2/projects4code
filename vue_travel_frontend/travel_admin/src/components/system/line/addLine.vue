@@ -95,8 +95,8 @@
 </template>
 
 <script>
-  import { mixin } from '../../../upload/index';
-  import {saveSysLine} from '../../../api/api'
+  import { mixin } from '@/api/upload';
+  import {saveSysLine} from '@/api/api'
   export default {
     mixins: [mixin],
     data() {

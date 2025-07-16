@@ -41,7 +41,7 @@
 </template>
 
 <script>
-  import {mixin} from "../../../upload";
+  import {mixin} from "@/api/upload";
   import {editSysRotations,getSysRotationsById} from '../../../api/api'
   export default {
     mixins: [mixin],
