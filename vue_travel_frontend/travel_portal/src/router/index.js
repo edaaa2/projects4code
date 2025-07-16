@@ -14,14 +14,48 @@ const routes = [
         name: '404',
         component: () => import('@/views/error/404'),
     },
-    // {
-    //     path: '/:pathMatch(.*)',
-    //     redirect: '/404'
-    // },
+    
     {
         path: '/',
         name: '首页',
-        component: () => import('@/views/center/center'),
+        component: () => import('@/views/index/index'),
+    },
+    {
+        path:'/attractions',
+        name:'景点信息',
+        component: () => import('@/views/attractions/attractions'),
+    },
+    {
+        path:"/line",
+        name:"旅游线路",
+        component: () => import('@/views/line/line'),
+    },
+    {
+        path:"/hotel",
+        name:"景区酒店",
+        component: () => import('@/views/hotel/hotel'),
+    },
+    {
+        path:"/forum",
+        name:"旅游咨询",
+        component: () => import('@/views/forum/forum'),
+    },
+    {
+        path:"/favor",
+        name:"我的收藏",
+        component: () => import('@/views/favor/favor'),
+    },
+    {
+        path:"/order",
+        name:"我的预定",
+        component: () => import('@/views/order/order'),
+    },
+    {
+        path:"/manage",
+        name:"后台管理",
+        component: () => import("@/views/center/center"),
+
+
     }
 ]
 

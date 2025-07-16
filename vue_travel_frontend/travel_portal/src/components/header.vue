@@ -46,9 +46,16 @@ export default {
         this.$router.push("/hotel")
       } else if (name === "forum") {
         this.$router.push("/forum")
-      } else if (name === "manage") {
+      }
+      
+      
+      else if (name === "manage") {
         window.open("http://localhost:3000")
-      } else if (name === "order") {
+        // this.$router.push("/manage")
+      }
+      
+      
+      else if (name === "order") {
         this.$router.push("/order")
       } else if (name === "favor") {
         this.$router.push("/favor")
