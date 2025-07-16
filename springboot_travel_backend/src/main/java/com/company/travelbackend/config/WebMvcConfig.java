@@ -1,0 +1,37 @@
+package com.company.travelbackend.config;
+
+import org.springframework.context.annotation.Configuration;
+import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+
+/**
+ * 图片、视频、文件拦截
+ *
+ * @author William
+ * @date 2025/6/23 22:44
+ * @Description:
+ */
+@Configuration
+public class WebMvcConfig implements WebMvcConfigurer {
+
+    @Override
+    public void addResourceHandlers(ResourceHandlerRegistry registry) {
+        // 歌手头像地址
+        registry.addResourceHandler("/img/**").addResourceLocations(
+                "file:" + System.getProperty("user.dir") + System.getProperty("file.separator") + "img"
+                        + System.getProperty("file.separator") + System.getProperty("file.separator")
+        );
+
+        registry.addResourceHandler("/video/**").addResourceLocations(
+                "file:" + System.getProperty("user.dir") + System.getProperty("file.separator") + "video"
+                        + System.getProperty("file.separator") + System.getProperty("file.separator")
+        );
+
+        registry.addResourceHandler("/file/**").addResourceLocations(
+                "file:" + System.getProperty("user.dir") + System.getProperty("file.separator") + "file"
+                        + System.getProperty("file.separator") + System.getProperty("file.separator")
+        );
+    }
+
+}
+
