@@ -66,6 +66,11 @@ public class SysFavorController {
     /**
      * 根据id获取收藏
      */
+    @GetMapping("getSysFavorById")
+    public Result getSysFavorById(@RequestParam("id") String id){
+        SysFavor sysFavor = sysFavorService.getById(id);
+        return Result.success(sysFavor);
+    }
 
 
     /**
@@ -89,6 +94,37 @@ public class SysFavorController {
     /**
      * 编辑收藏
      */
+    @PostMapping("editSysFavor")
+    public Result editSysFavor(@RequestBody SysFavor sysFavor) {
+        // 获取当前用户ID
+        sysFavor.setUserId(TokenUtils.getUserIdByToken());
+
+        // 先检查是否已经存在该收藏
+        QueryWrapper<SysFavor> queryWrapper = new QueryWrapper<>();
+        queryWrapper.lambda()
+                .eq(SysFavor::getUserId, sysFavor.getUserId())
+                .eq(SysFavor::getId, sysFavor.getId());
+        SysFavor existingFavor = sysFavorService.getOne(queryWrapper);
+
+        // 如果存在，执行更新操作
+        if (existingFavor != null) {
+            // 根据传入的lineId获取新的收藏信息
+            SysLine line = sysLineService.getById(sysFavor.getLineId());
+            sysFavor.setName(line.getName());
+            sysFavor.setIntroduce(line.getIntroduce());
+            sysFavor.setImages(line.getImages());
+
+            // 执行更新操作
+            boolean update = sysFavorService.updateById(sysFavor);
+            if (update) {
+                return Result.success("收藏编辑成功");
+            } else {
+                return Result.fail("收藏编辑失败");
+            }
+        } else {
+            return Result.fail("该收藏不存在");
+        }
+    }
 
 
     /**
